@@ -10,6 +10,7 @@ import {
   BarChart3,
   AlertTriangle,
   Settings,
+  Megaphone,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Profile } from '@/types/database'
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   {
     section: 'CÔNG VIỆC',
     items: [
+      { href: '/mkt', label: 'Quản trị MKT', icon: Megaphone },
       { href: '/phoi-hop', label: 'Phối hợp liên PB', icon: GitMerge },
       { href: '/cong-viec', label: 'Công việc của tôi', icon: ClipboardList },
       { href: '/ke-hoach', label: 'Kế hoạch tháng', icon: CalendarDays },
