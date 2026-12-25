@@ -170,10 +170,18 @@ export default function KeHoachPage() {
   }
 
   async function handleDeletePlan(id: string) {
-    if (!confirm('Xóa kế hoạch này? Các công việc liên kết sẽ không bị xóa.')) return
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (supabase.from('plans') as any).delete().eq('id', id)
-    loadData()
+    if (!confirm('Xóa kế hoạch này? Các công việc liên kết sẽ không bị xóa (chỉ gỡ liên kết khỏi kế hoạch).')) return
+    try {
+      const res = await fetch(`/api/ke-hoach/${id}`, { method: 'DELETE' })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        alert(data.error ?? 'Không xóa được kế hoạch. Vui lòng kiểm tra quyền truy cập.')
+        return
+      }
+      await loadData()
+    } catch (e) {
+      alert(e instanceof Error ? e.message : 'Lỗi kết nối khi xóa kế hoạch.')
+    }
   }
 
   const yearOptions = [CURRENT_YEAR - 1, CURRENT_YEAR, CURRENT_YEAR + 1]
