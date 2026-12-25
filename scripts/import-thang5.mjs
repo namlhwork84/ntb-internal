@@ -198,10 +198,37 @@ async function main() {
     console.log(`     → Deadline: ${t.due_date ?? 'chưa có'} | Tuần: ${t.time_week ?? '—'} | PB: ${Object.keys(deptMap).find(k => deptMap[k] === t.execute_department_id)}`)
   })
 
-  console.log('\n⬆️  Đang insert vào Supabase...')
+  console.log('\n⬆️  Đang tạo bản ghi lần upload & insert vào Supabase...')
+  let batchId = null
+  const excelPath = 'G:/AI FOR WORK/QUẢN TRỊ NỘI BỘ/TEST KH Tháng 5.xlsx'
+  const { data: batchRow, error: batchErr } = await supabase
+    .from('import_batches')
+    .insert({
+      label: 'Import KH MKT Tháng 5/2026',
+      file_name: excelPath.split('/').pop(),
+      source: 'script',
+      time_year: 2026,
+      time_month: 5,
+      row_count: tasks.length,
+      created_by: createdBy,
+    })
+    .select('id')
+    .single()
+
+  if (batchErr) {
+    console.warn('⚠️  Không tạo được import_batch (bỏ qua nếu chưa chạy migration):', batchErr.message)
+  } else {
+    batchId = batchRow.id
+    console.log('✅ Tạo import_batch:', batchId)
+  }
+
+  const tasksToInsert = batchId
+    ? tasks.map(t => ({ ...t, import_batch_id: batchId }))
+    : tasks
+
   const { data: inserted, error: insertErr } = await supabase
     .from('coordination_tasks')
-    .insert(tasks)
+    .insert(tasksToInsert)
     .select('id, code, title')
 
   if (insertErr) {

@@ -84,11 +84,31 @@ CREATE TABLE IF NOT EXISTS coordination_tasks (
   confirmed_by uuid REFERENCES profiles(id),
 
   notes text,
+  import_batch_id uuid,
 
   created_by uuid REFERENCES profiles(id),
   created_at timestamptz DEFAULT now(),
   updated_at timestamptz DEFAULT now()
 );
+
+-- Lịch sử các lần upload / import dữ liệu
+CREATE TABLE IF NOT EXISTS import_batches (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  label text NOT NULL,
+  file_name text,
+  source text NOT NULL DEFAULT 'script',
+  time_year int,
+  time_month int,
+  row_count int NOT NULL DEFAULT 0,
+  created_by uuid REFERENCES profiles(id) ON DELETE SET NULL,
+  created_at timestamptz DEFAULT now()
+);
+
+ALTER TABLE coordination_tasks
+  DROP CONSTRAINT IF EXISTS fk_tasks_import_batch;
+ALTER TABLE coordination_tasks
+  ADD CONSTRAINT fk_tasks_import_batch
+  FOREIGN KEY (import_batch_id) REFERENCES import_batches(id) ON DELETE SET NULL;
 
 -- Lịch sử
 CREATE TABLE IF NOT EXISTS task_history (

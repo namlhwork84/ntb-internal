@@ -153,6 +153,7 @@ export interface Database {
           confirmed_at: string | null
           confirmed_by: string | null
           notes: string | null
+          import_batch_id: string | null
           created_by: string | null
           created_at: string
           updated_at: string
@@ -189,6 +190,7 @@ export interface Database {
           confirmed_at?: string | null
           confirmed_by?: string | null
           notes?: string | null
+          import_batch_id?: string | null
           created_by?: string | null
           created_at?: string
           updated_at?: string
@@ -225,6 +227,7 @@ export interface Database {
           confirmed_at?: string | null
           confirmed_by?: string | null
           notes?: string | null
+          import_batch_id?: string | null
           created_by?: string | null
           created_at?: string
           updated_at?: string
@@ -294,6 +297,41 @@ export interface Database {
           created_at?: string
         }
       }
+      import_batches: {
+        Row: {
+          id: string
+          label: string
+          file_name: string | null
+          source: string
+          time_year: number | null
+          time_month: number | null
+          row_count: number
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          label: string
+          file_name?: string | null
+          source?: string
+          time_year?: number | null
+          time_month?: number | null
+          row_count?: number
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          label?: string
+          file_name?: string | null
+          source?: string
+          time_year?: number | null
+          time_month?: number | null
+          row_count?: number
+          created_by?: string | null
+          created_at?: string
+        }
+      }
     }
     Views: {
       [_ in never]: never
@@ -314,6 +352,7 @@ export type Plan = Database['public']['Tables']['plans']['Row']
 export type CoordinationTask = Database['public']['Tables']['coordination_tasks']['Row']
 export type TaskHistory = Database['public']['Tables']['task_history']['Row']
 export type Notification = Database['public']['Tables']['notifications']['Row']
+export type ImportBatch = Database['public']['Tables']['import_batches']['Row']
 
 // Joined types for components
 export type CoordinationTaskWithRelations = CoordinationTask & {

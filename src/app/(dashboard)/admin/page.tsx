@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
+import { DataCleanupPanel } from '@/components/admin/DataCleanupPanel'
 import { UserPlus, Pencil, Search, ShieldCheck, User, Users, CheckCircle2, XCircle } from 'lucide-react'
 
 const ROLE_CONFIG: Record<UserRole, { label: string; color: string }> = {
@@ -326,6 +327,9 @@ export default function AdminPage() {
                 </tbody>
               </table>
             </div>
+
+            {/* ── Data cleanup (admin only) ── */}
+            {isAdmin && <DataCleanupPanel />}
           </>
         )}
       </div>
