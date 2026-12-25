@@ -65,6 +65,7 @@ export interface Database {
           role: UserRole
           phone: string | null
           is_active: boolean
+          mkt_position: MktPosition | null
           created_at: string
           updated_at: string
         }
@@ -75,6 +76,7 @@ export interface Database {
           role?: UserRole
           phone?: string | null
           is_active?: boolean
+          mkt_position?: MktPosition | null
           created_at?: string
           updated_at?: string
         }
@@ -85,6 +87,7 @@ export interface Database {
           role?: UserRole
           phone?: string | null
           is_active?: boolean
+          mkt_position?: MktPosition | null
           created_at?: string
           updated_at?: string
         }

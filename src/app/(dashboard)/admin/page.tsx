@@ -4,8 +4,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { Header } from '@/components/layout/Header'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
-import { DEPT_BADGE_CONFIG } from '@/types/database'
-import type { Department, Profile, UserRole } from '@/types/database'
+import { DEPT_BADGE_CONFIG, MKT_POSITION_CONFIG } from '@/types/database'
+import type { Department, MktPosition, Profile, UserRole } from '@/types/database'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -30,6 +30,7 @@ interface UserFormState {
   department_id: string
   role: UserRole
   phone: string
+  mkt_position: string
 }
 
 const EMPTY_FORM: UserFormState = {
@@ -39,6 +40,7 @@ const EMPTY_FORM: UserFormState = {
   department_id: '',
   role: 'staff',
   phone: '',
+  mkt_position: 'none',
 }
 
 export default function AdminPage() {
@@ -103,6 +105,7 @@ export default function AdminPage() {
       department_id: profile.department_id ?? '',
       role: profile.role,
       phone: profile.phone ?? '',
+      mkt_position: profile.mkt_position ?? 'none',
     })
     setFormError(null)
     setFormSuccess(null)
@@ -114,6 +117,8 @@ export default function AdminPage() {
     setFormError(null)
     setFormSuccess(null)
 
+    const mktPositionValue = form.mkt_position === 'none' ? null : (form.mkt_position as MktPosition)
+
     if (editingProfile) {
       // UPDATE existing profile
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -122,6 +127,7 @@ export default function AdminPage() {
         department_id: form.department_id || null,
         role: form.role,
         phone: form.phone.trim() || null,
+        mkt_position: mktPositionValue,
       }).eq('id', editingProfile.id)
 
       setSaving(false)
@@ -146,6 +152,7 @@ export default function AdminPage() {
           department_id: form.department_id || null,
           role: form.role,
           phone: form.phone.trim() || null,
+          mkt_position: mktPositionValue,
         }),
       })
       const json = await res.json()
@@ -240,6 +247,7 @@ export default function AdminPage() {
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Họ tên</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 w-[140px]">Phòng ban</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 w-[140px]">Vai trò</th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 w-[120px]">Vị trí MKT</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 w-[120px]">SĐT</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 w-[100px]">Trạng thái</th>
                     {isAdmin && <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 w-[100px]">Thao tác</th>}
@@ -248,13 +256,14 @@ export default function AdminPage() {
                 <tbody>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan={isAdmin ? 7 : 6} className="text-center text-gray-400 text-sm py-12">
+                      <td colSpan={isAdmin ? 8 : 7} className="text-center text-gray-400 text-sm py-12">
                         Không tìm thấy người dùng.
                       </td>
                     </tr>
                   ) : filtered.map((p, idx) => {
                     const dept = deptById[p.department_id ?? '']
                     const roleConf = ROLE_CONFIG[p.role]
+                    const mktConf = p.mkt_position ? MKT_POSITION_CONFIG[p.mkt_position] : null
                     const deptBadge = dept ? (DEPT_BADGE_CONFIG[dept.code] ?? 'bg-gray-50 text-gray-700 border-gray-200') : ''
                     const isMe = p.id === currentProfile?.id
 
@@ -285,6 +294,13 @@ export default function AdminPage() {
                           <span className={cn('inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium', roleConf.color)}>
                             {roleConf.label}
                           </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          {mktConf ? (
+                            <span className={cn('inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium', mktConf.color)}>
+                              {mktConf.shortLabel}
+                            </span>
+                          ) : <span className="text-gray-300 text-xs">—</span>}
                         </td>
                         <td className="px-4 py-3 text-xs text-gray-600">{p.phone ?? '—'}</td>
                         <td className="px-4 py-3">
@@ -397,6 +413,21 @@ export default function AdminPage() {
               <Label>Số điện thoại</Label>
               <Input className="mt-1" placeholder="0912 345 678"
                 value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} />
+            </div>
+
+            <div>
+              <Label>Vị trí MKT (để tự lọc công việc riêng tại /mkt)</Label>
+              <Select value={form.mkt_position} onValueChange={(v) => setForm((f) => ({ ...f, mkt_position: v }))}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Không gắn vị trí MKT" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Không gắn vị trí MKT</SelectItem>
+                  {(Object.entries(MKT_POSITION_CONFIG) as [MktPosition, { label: string }][]).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {formError && (

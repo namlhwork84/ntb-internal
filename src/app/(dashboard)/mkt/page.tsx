@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/select'
 import { MktImportDialog } from '@/components/mkt/MktImportDialog'
 import { MktTaskModal } from '@/components/mkt/MktTaskModal'
+import { MktRoleGuide } from '@/components/mkt/MktRoleGuide'
 import { exportMktTasksToExcel } from '@/lib/export-mkt-excel'
 import {
   Plus,
@@ -77,6 +78,18 @@ export default function MktPage() {
 
   const canEdit = currentProfile?.role !== 'viewer'
 
+  const canViewAllPositions =
+    !currentProfile ||
+    currentProfile.role === 'admin' ||
+    currentProfile.role === 'bdi' ||
+    currentProfile.mkt_position === 'cmo' ||
+    !currentProfile.mkt_position
+
+  const assignedPosition: MktPosition | null =
+    !canViewAllPositions && currentProfile?.mkt_position
+      ? currentProfile.mkt_position
+      : null
+
   const loadData = useCallback(async () => {
     setLoading(true)
     setSchemaMissing(false)
@@ -84,7 +97,18 @@ export default function MktPage() {
     const { data: { user } } = await supabase.auth.getUser()
     if (user) {
       const { data: prof } = await supabase.from('profiles').select('*').eq('id', user.id).single()
-      if (prof) setCurrentProfile(prof as Profile)
+      if (prof) {
+        const typedProf = prof as Profile
+        setCurrentProfile(typedProf)
+        const isGlobal =
+          typedProf.role === 'admin' ||
+          typedProf.role === 'bdi' ||
+          typedProf.mkt_position === 'cmo' ||
+          !typedProf.mkt_position
+        if (!isGlobal && typedProf.mkt_position) {
+          setActivePosition(typedProf.mkt_position)
+        }
+      }
     }
 
     const { data, error } = await supabase
@@ -324,30 +348,43 @@ export default function MktPage() {
           <KpiCard icon={<Link2Off className="h-4 w-4" />} label="Xong thiếu Link KQ" value={String(kpis.missingLink)} color={kpis.missingLink > 0 ? 'red' : 'gray'} />
         </div>
 
+        {/* ── Role guide (collapsible) ── */}
+        <MktRoleGuide highlightPosition={assignedPosition ?? activePosition} />
+
         {/* ── Position Tabs + Actions ── */}
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-gray-200 flex-wrap">
-            {POSITION_TABS.map((tab) => {
-              const active = activePosition === tab.key
-              return (
-                <button
-                  key={tab.key}
-                  onClick={() => setActivePosition(tab.key)}
-                  className={cn(
-                    'px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
-                    active
-                      ? 'bg-[#1B3270] text-white'
-                      : 'text-gray-600 hover:bg-gray-100'
-                  )}
-                >
-                  {tab.label}
-                  <span className={cn('ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full', active ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500')}>
-                    {countByPos[tab.key] ?? 0}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
+          {assignedPosition ? (
+            <div className="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-gray-200">
+              <span className="text-xs text-gray-500">Không gian làm việc:</span>
+              <span className={cn('inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-semibold', MKT_POSITION_CONFIG[assignedPosition].color)}>
+                {MKT_POSITION_CONFIG[assignedPosition].label}
+              </span>
+              <span className="text-[11px] text-gray-400">({countByPos[assignedPosition] ?? 0} việc)</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-gray-200 flex-wrap">
+              {POSITION_TABS.map((tab) => {
+                const active = activePosition === tab.key
+                return (
+                  <button
+                    key={tab.key}
+                    onClick={() => setActivePosition(tab.key)}
+                    className={cn(
+                      'px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
+                      active
+                        ? 'bg-[#1B3270] text-white'
+                        : 'text-gray-600 hover:bg-gray-100'
+                    )}
+                  >
+                    {tab.label}
+                    <span className={cn('ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full', active ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500')}>
+                      {countByPos[tab.key] ?? 0}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
 
           <div className="flex items-center gap-2 flex-wrap">
             <Button

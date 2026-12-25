@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json()
-    const { email, password, full_name, department_id, role, phone } = body
+    const { email, password, full_name, department_id, role, phone, mkt_position } = body
 
     if (!email || !password || !full_name) {
       return NextResponse.json({ error: 'Thiếu thông tin bắt buộc.' }, { status: 400 })
@@ -34,6 +34,7 @@ export async function POST(req: NextRequest) {
       department_id: department_id || null,
       role: role ?? 'staff',
       phone: phone || null,
+      mkt_position: mkt_position || null,
       is_active: true,
     })
 
